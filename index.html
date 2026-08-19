@@ -3,102 +3,158 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Scentory — a perfumery formula calculator: scale a formula to any batch size, handle trace materials as dilutions, and get the exact carrier to add.">
+<meta name="description" content="Scentory — a perfumery lab notebook: scale formulas, track versions, log batches and record how each one smells.">
 <meta name="color-scheme" content="light dark">
-<title>Scentory — Perfumery Calculator</title>
+<title>Scentory — Perfumery Lab Notebook</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%A7%AA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <header class="topbar">
-  <h1>Perfumery Calculator</h1>
-  <p class="tagline">Scentory &middot; Phase 1</p>
+  <div class="topbar-inner">
+    <div>
+      <h1>Perfumery Calculator</h1>
+      <p class="tagline">Scentory</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="calculator">Calculator</button>
+    <button type="button" role="tab" data-tab="formulas">Formulas</button>
+    <button type="button" role="tab" data-tab="batches">Batches</button>
+    <button type="button" role="tab" data-tab="library">Library</button>
+    <button type="button" role="tab" data-tab="data">Data</button>
+  </nav>
 </header>
 
 <main class="container">
 
-  <section class="panel" aria-labelledby="batch-heading">
-    <h2 id="batch-heading">Batch settings</h2>
-    <div class="grid">
-      <label for="batchSize">Batch Size (g)
-        <input type="number" id="batchSize" value="50" min="0" step="0.01" inputmode="decimal">
-      </label>
-      <label for="concentration">Concentration (%)
-        <input type="number" id="concentration" value="20" min="0" max="100" step="0.1" inputmode="decimal">
-      </label>
-      <label for="dilutionThreshold">Dilution Threshold (g)
-        <input type="number" id="dilutionThreshold" value="0.01" min="0" step="0.001" inputmode="decimal">
-        <small>Anything scaling below this is dosed as a dilution.</small>
-      </label>
-      <label for="dilutionPercentage">Dilution Percentage (%)
-        <input type="number" id="dilutionPercentage" value="10" min="0.01" max="100" step="0.1" inputmode="decimal">
-        <small>Strength of the stock dilutions on your bench.</small>
-      </label>
-    </div>
-  </section>
+  <!-- ============================ CALCULATOR ============================ -->
+  <div data-panel="calculator" class="tab-panel">
 
-  <section class="panel" aria-labelledby="formula-heading">
-    <h2 id="formula-heading">Formula</h2>
+    <section class="panel" aria-labelledby="batch-heading">
+      <h2 id="batch-heading">Batch settings</h2>
+      <div class="grid two">
+        <label for="batchSize">Batch Size (g)
+          <input type="number" id="batchSize" value="50" min="0" step="0.01" inputmode="decimal">
+        </label>
+        <label for="concentration">Concentration (%)
+          <input type="number" id="concentration" value="20" min="0" max="100" step="0.1" inputmode="decimal">
+        </label>
+      </div>
 
-    <div class="table-wrap">
-      <table id="formulaTable">
-        <thead>
-          <tr>
-            <th scope="col">Ingredient</th>
-            <th scope="col">Weight (g)</th>
-            <th scope="col">Scent Family</th>
-            <th scope="col">Price per g (optional)</th>
-            <th scope="col">Actions</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
+      <details class="bench-settings">
+        <summary>Bench settings — dilutions</summary>
+        <div class="grid two">
+          <label for="dilutionThreshold">Dilution Threshold (g)
+            <input type="number" id="dilutionThreshold" value="0.01" min="0" step="0.001" inputmode="decimal">
+            <small>Anything scaling below this is dosed as a dilution.</small>
+          </label>
+          <label for="dilutionPercentage">Dilution Percentage (%)
+            <input type="number" id="dilutionPercentage" value="10" min="0.01" max="100" step="0.1" inputmode="decimal">
+            <small>Strength of the stock dilutions on your bench.</small>
+          </label>
+        </div>
+        <p class="muted small">Set these once — they are remembered and rarely need changing.</p>
+      </details>
+    </section>
 
-    <div class="actions">
-      <button type="button" id="addIngredientBtn">Add Ingredient</button>
-      <button type="button" id="calculateBtn" class="primary">Calculate</button>
-      <button type="button" id="clearBtn" class="ghost">Clear Table</button>
-    </div>
-  </section>
+    <section class="panel" aria-labelledby="formula-heading">
+      <div class="detail-head">
+        <h2 id="formula-heading">Formula</h2>
+        <div id="contextBar"></div>
+      </div>
 
-  <section class="panel" aria-labelledby="library-heading">
-    <h2 id="library-heading">Formula library</h2>
-    <div class="actions">
-      <button type="button" id="saveBtn">Save Formula</button>
-      <label class="inline" for="savedFormulasDropdown"><span class="sr-only">Load a saved formula</span>
-        <select id="savedFormulasDropdown">
-          <option value="">-- Load Saved Formula --</option>
-        </select>
-      </label>
-      <button type="button" id="deleteBtn" class="danger">Delete Saved</button>
-      <button type="button" id="exportBtn">Export Formula</button>
-      <button type="button" id="exportCsvBtn">Export CSV</button>
-      <button type="button" id="printBtn" class="ghost">Print / PDF</button>
-    </div>
+      <div class="table-wrap">
+        <table id="formulaTable">
+          <thead>
+            <tr>
+              <th scope="col">Ingredient</th>
+              <th scope="col">Parts</th>
+              <th scope="col">Scent Family</th>
+              <th scope="col">Price per g (optional)</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
 
-    <div class="import-section">
-      <label for="importFile">Import Formula (JSON / CSV)
-        <input type="file" id="importFile" accept=".json,.csv,.txt,.xlsx,.xls,.pdf">
-        <small>Excel and PDF are not read directly &mdash; save the sheet as CSV and import that.</small>
-      </label>
-    </div>
-  </section>
+      <div class="actions">
+        <button type="button" id="addIngredientBtn">Add Ingredient</button>
+        <button type="button" id="calculateBtn" class="primary">Calculate</button>
+        <button type="button" id="saveBtn">Save as version</button>
+        <button type="button" id="startBatchBtn">Start a batch</button>
+        <button type="button" id="clearBtn" class="ghost">Clear Table</button>
+      </div>
+    </section>
 
-  <section class="panel" aria-labelledby="results-heading">
-    <h2 id="results-heading">Results</h2>
-    <div id="messages" role="status" aria-live="polite"></div>
-    <div id="summary"></div>
-    <div class="table-wrap" id="resultsTableWrap"></div>
-    <details id="plainWrap">
-      <summary>Plain text (copy &amp; paste)</summary>
-      <pre id="results"></pre>
-    </details>
-  </section>
+    <section class="panel" aria-labelledby="library-heading">
+      <h2 id="library-heading">Load, export, import</h2>
+      <div class="actions">
+        <label class="inline" for="savedFormulasDropdown"><span class="sr-only">Load a saved formula</span>
+          <select id="savedFormulasDropdown">
+            <option value="">-- Load Saved Formula --</option>
+          </select>
+        </label>
+        <button type="button" id="deleteBtn" class="danger">Delete Saved</button>
+        <button type="button" id="exportBtn">Export Formula</button>
+        <button type="button" id="exportCsvBtn">Export CSV</button>
+        <button type="button" id="printBtn" class="ghost">Print / PDF</button>
+      </div>
+
+      <div class="import-section">
+        <label for="importFile">Import Formula (JSON / CSV)
+          <input type="file" id="importFile" accept=".json,.csv,.txt,.xlsx,.xls,.pdf">
+          <small>Excel and PDF are not read directly &mdash; save the sheet as CSV and import that.</small>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="results-heading">
+      <h2 id="results-heading">Results</h2>
+      <div id="messages" role="status" aria-live="polite"></div>
+      <div id="summary"></div>
+      <div class="table-wrap" id="resultsTableWrap"></div>
+      <details id="plainWrap">
+        <summary>Plain text (copy &amp; paste)</summary>
+        <pre id="results"></pre>
+      </details>
+    </section>
+
+  </div>
+
+  <!-- ============================ FORMULAS ============================ -->
+  <div data-panel="formulas" class="tab-panel" hidden>
+    <section class="panel"><div id="formulasView"></div></section>
+  </div>
+
+  <!-- ============================ BATCHES ============================ -->
+  <div data-panel="batches" class="tab-panel" hidden>
+    <section class="panel"><div id="batchesView"></div></section>
+  </div>
+
+  <!-- ============================ LIBRARY ============================ -->
+  <div data-panel="library" class="tab-panel" hidden>
+    <section class="panel"><div id="libraryView"></div></section>
+  </div>
+
+  <!-- ============================ DATA ============================ -->
+  <div data-panel="data" class="tab-panel" hidden>
+    <section class="panel"><div id="dataView"></div></section>
+  </div>
 
 </main>
 
+<datalist id="ingredientList"></datalist>
+<div id="toastHost" aria-live="polite"></div>
+
+<script src="store.js"></script>
+<script src="ui.js"></script>
+<script src="formulas.js"></script>
+<script src="batches.js"></script>
+<script src="bench.js"></script>
+<script src="library.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
